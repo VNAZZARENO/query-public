@@ -1,0 +1,34 @@
+{
+  "fund_code": "FUND_A",
+  "classes_expected": 2,
+  "count": 5,
+  "first_date": "2020-01-31",
+  "last_date": "2026-11-04",
+  "points": [
+    {
+      "nav_date": "2026-10-28",
+      "aum_total": 93249215.59,
+      "classes_count": 2
+    },
+    {
+      "nav_date": "2026-10-29",
+      "aum_total": 152374325.6,
+      "classes_count": 2
+    },
+    {
+      "nav_date": "2026-10-30",
+      "aum_total": 70962872.54,
+      "classes_count": 2
+    },
+    {
+      "nav_date": "2026-11-02",
+      "aum_total": 79986230.37,
+      "classes_count": 2
+    },
+    {
+      "nav_date": "2026-11-03",
+      "aum_total": 51104340.46,
+      "classes_count": 2
+    }
+  ]
+}

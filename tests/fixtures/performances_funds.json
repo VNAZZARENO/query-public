@@ -1,0 +1,12 @@
+[
+  {
+    "code": "FUND_C",
+    "name": "Demo Quality Growth",
+    "active": true
+  },
+  {
+    "code": "FUND_A",
+    "name": "Demo Europe Equity",
+    "active": true
+  }
+]

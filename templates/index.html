@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block header_actions %}
+<button type="button" class="btn btn-secondary btn-sm" id="btn-new" title="Vider l'éditeur et le résultat pour repartir de zéro">Nouvelle requête</button>
+<button type="button" class="btn btn-secondary btn-sm" id="btn-save">Sauvegarder</button>
+<button type="button" class="btn btn-secondary btn-sm" id="btn-refresh" title="Ignore les lectures de moins de 5 minutes">Relire les sources</button>
+<button type="button" class="btn btn-primary btn-sm" id="btn-run">Exécuter</button>
+{% endblock %}
+{% block content %}
+<section class="card flow-card">
+    <div class="card-head">
+        <h2>Vue d'ensemble</h2>
+        <button type="button" class="switch" id="sw-blocks" role="switch" aria-checked="true"><span class="trk"></span>Afficher les blocs</button>
+    </div>
+    <div id="flow" class="flow"></div>
+</section>
+
+<section class="card" id="pane-editor">
+    <div class="editor-bar">
+        <input id="query-name" class="input input-name" type="text" placeholder="Nom de la requête" value="Sans nom" aria-label="Nom de la requête">
+        <div class="scope">
+            <span class="asof-label" id="scope-label">Fonds</span>
+            <button type="button" class="scope-btn" id="scope-btn" aria-haspopup="dialog" aria-expanded="false" aria-describedby="scope-label">Choisi dans chaque bloc</button>
+        </div>
+        <div class="asof">
+            <span class="asof-label">Date d'arrêté</span>
+            <div class="seg seg-sm" id="asof-seg">
+                <button type="button" class="seg-btn active" data-asof="latest" id="asof-latest">Dernière disponible</button>
+                <button type="button" class="seg-btn" data-asof="pick">Choisir</button>
+                <button type="button" class="seg-btn" data-asof="serie" title="Plusieurs arrêtés : les sources lues à une date d'arrêté le sont à chaque date de la série">Série</button>
+            </div>
+            <span id="asof-field" class="asof-field" hidden></span>
+            <span id="asof-serie" class="asof-serie" hidden></span>
+        </div>
+    </div>
+    <div id="editor-errors" class="errors" hidden></div>
+    <ol id="steps" class="steps"></ol>
+    <div class="add-step">
+        <span class="add-label">Ajouter un bloc</span>
+        <button type="button" data-add="filter">Filtrer</button>
+        <button type="button" data-add="select">Colonnes</button>
+        <button type="button" data-add="compute">Calculer</button>
+        <button type="button" data-add="sort">Trier</button>
+        <button type="button" data-add="limit">Limiter</button>
+        <button type="button" data-add="group">Regrouper</button>
+        <button type="button" data-add="window" title="Part d'une colonne dans le total de son groupe, ou rang dans le groupe">Part et rang</button>
+        <button type="button" data-add="total" title="Ajoute une ligne de somme en bas du tableau">Total</button>
+        <button type="button" data-add="join">Joindre</button>
+    </div>
+    <pre id="query-json" class="json" hidden></pre>
+    <div class="json-actions" id="json-actions" hidden>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-json-close">Fermer</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-json-apply">Appliquer le JSON</button>
+    </div>
+</section>
+
+<section class="card table-card" id="pane-result">
+    <div class="table-header">
+        <div class="table-heading">
+            <h2 id="result-title">Résultat</h2>
+            <div id="result-status" class="result-status"></div>
+        </div>
+        <div class="table-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-viz" title="Tracer un graphique à partir de cette requête sauvegardée">Visualiser</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-copy" title="Copier le tableau affiché, séparé par des tabulations (collable dans Excel)">Copier</button>
+            <div class="export-group" role="group" aria-label="Exporter">
+                <span class="export-label">Exporter</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-export="xlsx">XLSX</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-export="csv">CSV</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-export="parquet">Parquet</button>
+            </div>
+        </div>
+    </div>
+    <div id="result-warnings" class="warnings" hidden></div>
+    <div class="table-wrap" id="result-wrap">
+        <div class="result-empty" id="result-empty">Exécutez la requête pour afficher le résultat.</div>
+        <table id="result-table" class="result-table"><thead></thead><tbody></tbody></table>
+    </div>
+    <details id="provenance" class="provenance" hidden><summary id="provenance-summary">Provenance</summary><div id="provenance-body"></div></details>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ base_url }}/static/js/api.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/ui.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/ctxmenu.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/tree.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/catalog.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/scope.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/editor.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/flow.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/prov.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/result.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/saved.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/ask.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/menus.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/main.js?v={{ v }}"></script>
+{% endblock %}

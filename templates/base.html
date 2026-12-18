@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Query{% endblock %} · Acme AM</title>
+    <link rel="icon" type="image/jpeg" href="{{ base_url }}/static/images/favicon.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ base_url }}/static/css/query.css?v={{ v }}">
+    {% if base_url %}<link rel="stylesheet" href="/shared/ask/ask-widget.css">
+    <style>:root { --pask-drawer-left: 264px; }</style>{% endif %}
+    <script>
+      (function () {
+        var t = null;
+        try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('query-theme'); } catch (e) {}
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      })();
+      window.QUERY_BASE = "{{ base_url }}";
+      window.QUERY_API = "{{ base_url }}".replace(/\/Query$/, '/query-api') || '';
+    </script>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <a class="side-logo" href="https://localhost/" title="Portail">
+                <span class="logo-squares">
+                    <span class="logo-square blue"></span><span class="logo-square teal"></span>
+                    <span class="logo-square gold"></span><span class="logo-square red"></span>
+                </span>
+                <span>
+                    <span class="logo-text">Query</span>
+                    <span class="logo-back">Portail</span>
+                </span>
+            </a>
+            <button class="theme-toggle" id="theme-toggle" title="Basculer le thème" aria-label="Basculer le thème">
+                <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </button>
+        </div>
+
+        <div class="module-switch" role="navigation" aria-label="Modules">
+            <a href="{{ base_url }}/" class="module-link{% if page != 'visualize' %} active{% endif %}" data-module="index"{% if page != 'visualize' %} aria-current="page"{% endif %}>Requêtes</a>
+            <a href="{{ base_url }}/visualize" class="module-link{% if page == 'visualize' %} active{% endif %}" data-module="visualize"{% if page == 'visualize' %} aria-current="page"{% endif %}>Graphiques</a>
+        </div>
+
+        <nav class="sidebar-nav">
+            {% block nav %}<div class="nav-group">
+                <a href="#pane-editor" class="nav-item active" data-nav="pane-editor">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M14 17.5h7M17.5 14v7"/></svg>
+                    Éditeur de blocs
+                </a>
+                <a href="#pane-result" class="nav-item" data-nav="pane-result">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 10h16M4 15h16M4 20h10"/></svg>
+                    Résultat
+                </a>
+            </div>{% endblock %}
+        </nav>
+
+        <!-- Requêtes sauvegardées et sources : dans la barre latérale, pour laisser toute la largeur à la requête -->
+        {% block side_panel %}<section class="side-panel" id="pane-side">
+            <div class="seg" id="side-seg" role="tablist">
+                <button type="button" class="seg-btn active" data-side="saved" role="tab">Requêtes</button>
+                <button type="button" class="seg-btn" data-side="catalog" role="tab">Sources</button>
+            </div>
+            <input id="side-search" class="input" type="search" placeholder="Chercher une requête">
+            <div id="pane-saved" class="side-pane">
+                <div class="saved-tools"><button type="button" class="link-btn new-folder" id="saved-new-folder" title="Créer un dossier pour ranger des requêtes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5c0-.6.4-1 1-1h3.2l1.4 1.5H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/><path d="M8 7.3v3.4M6.3 9h3.4"/></svg>Nouveau dossier</button><span class="tools-gap"></span><button type="button" class="link-btn" id="saved-expand" title="Déplier tous les dossiers">Déplier</button><button type="button" class="link-btn" id="saved-collapse" title="Replier tous les dossiers">Replier</button></div>
+                <div id="saved-list" class="saved-list"></div>
+            </div>
+            <div id="pane-catalog" class="side-pane" hidden>
+                <div id="catalog-list" class="catalog-list"></div>
+            </div>
+        </section>{% endblock %}
+
+        <div class="sidebar-footer">
+            <div id="pask-mount"></div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="top-bar">
+            <div class="top-left">
+                <button class="btn btn-secondary btn-sm menu-toggle" id="menu-toggle" aria-label="Menu" aria-controls="sidebar">&#9776;</button>
+                <h1 class="page-title">{% block page_title %}Requêtes{% endblock %}</h1>
+            </div>
+            <div class="top-bar-right">{% block header_actions %}{% endblock %}</div>
+        </div>
+        <div class="main-content">{% block content %}{% endblock %}</div>
+    </main>
+    <div id="toast-root"></div>
+{% block scripts %}{% endblock %}
+{% block ask_widget %}{% if base_url %}<script>
+window.PASK_OPTIONS = {
+    storageKey: 'query.ask',
+    freeRounds: 0,
+    intercept: (typed) => QueryAsk.compose(typed)
+};
+window.PASK_PRESETS = {
+    commenter: { label: "Commenter le résultat", rounds: 0, withData: "resultat",
+        question: "Commente ce tableau en 5 lignes au plus pour un lecteur du middle office : ce qu'il mesure, les lignes notables, "
+                + "les avertissements de provenance. N'utilise que les chiffres du tableau ; si une donnée manque, écris « donnée indisponible ».",
+        system: "Tu lis un résultat de requête Query. Chaque chiffre cité doit figurer dans le bloc de données fourni ; "
+              + "n'extrapole rien, ne recalcule rien.",
+        handler: (typed, ctx) => QueryAsk.comment(typed, ctx) }   // moteur choisi en tête du panneau (IA locale ou Claude)
+};
+PASK_PRESETS.commenter.prefill = PASK_PRESETS.commenter.question;
+window.PASK_CONTEXT = () => ({
+    system: "Contexte : outil Query, requêtes par blocs sur positions, VL, ESG EsgScreen, univers DataLoader. "
+          + "Les messages libres sont traduits en blocs par l'outil lui-même.",
+    title: 'Ask · Query',
+    placeholder: 'Décrivez la requête : « poids du top 10 de FUND_A au 31/10 »…',
+    emptyText: "Ask traduit votre demande en blocs, à relire avant d'exécuter.",
+    data: { resultat: QueryResult.asText(50) }
+});
+</script>
+<script src="/shared/ask/ask-widget.js" defer></script>{% endif %}{% endblock %}
+</body>
+</html>

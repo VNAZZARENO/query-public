@@ -1,0 +1,214 @@
+[
+  {
+    "name": "Fonds en base 100 depuis le début de l'année",
+    "groupe": "Gestion",
+    "description": "Évolution de chaque fonds depuis la fin de l'année précédente, ramenée à 100 au départ.",
+    "viz": {
+      "data": {
+        "query": {
+          "name": "Fonds en base 100 depuis le début de l'année"
+        }
+      },
+      "chart": {
+        "type": "line",
+        "x": "date",
+        "y": [
+          {
+            "col": "base_100",
+            "fn": "mean",
+            "label": "base 100"
+          }
+        ],
+        "series": "fonds"
+      }
+    }
+  },
+  {
+    "name": "Performances mensuelles des fonds actions",
+    "groupe": "Gestion",
+    "description": "Performance de chaque mois pour FUND_A, FUND_B, FUND_C et FUND_D.",
+    "viz": {
+      "data": {
+        "query": {
+          "name": "Performances mensuelles des fonds"
+        },
+        "steps": [
+          {
+            "type": "filter",
+            "where": [
+              {
+                "col": "fonds",
+                "op": "in",
+                "value": [
+                  "FUND_A",
+                  "FUND_B",
+                  "FUND_C",
+                  "FUND_D"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "chart": {
+        "type": "bar",
+        "x": "arrete",
+        "bucket": "month",
+        "y": [
+          {
+            "col": "perf_mois_pct",
+            "fn": "mean",
+            "label": "performance du mois (%)"
+          }
+        ],
+        "series": "fonds"
+      }
+    }
+  },
+  {
+    "name": "Distribution des variations quotidiennes des VL",
+    "groupe": "Gestion",
+    "description": "Répartition des variations d'une séance à l'autre sur un an, par fonds, en % des séances.",
+    "viz": {
+      "data": {
+        "query": {
+          "name": "Variations quotidiennes des VL"
+        }
+      },
+      "chart": {
+        "type": "histogram",
+        "x": "variation_pct",
+        "bins": 30,
+        "series": "fonds",
+        "percent": true
+      }
+    }
+  },
+  {
+    "name": "Poids du top 10 par mois",
+    "groupe": "Gestion",
+    "description": "Poids des dix premières lignes de chaque fonds à chaque fin de mois, avec sa tendance.",
+    "viz": {
+      "data": {
+        "query": {
+          "name": "Concentration mensuelle des fonds"
+        },
+        "steps": [
+          {
+            "type": "filter",
+            "where": [
+              {
+                "col": "fonds",
+                "op": "in",
+                "value": [
+                  "FUND_A",
+                  "FUND_B",
+                  "FUND_C"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "chart": {
+        "type": "line",
+        "x": "arrete",
+        "y": [
+          {
+            "col": "poids_top10",
+            "fn": "mean",
+            "label": "poids du top 10 (%)"
+          }
+        ],
+        "series": "fonds",
+        "trend": {
+          "kind": "linear"
+        }
+      }
+    }
+  },
+  {
+    "name": "Trésorerie mensuelle en % de l'actif net",
+    "groupe": "Back office",
+    "description": "Trésorerie bancaire de chaque fonds à chaque fin de mois, en % de l'actif net.",
+    "viz": {
+      "data": {
+        "query": {
+          "name": "Trésorerie mensuelle des fonds"
+        }
+      },
+      "chart": {
+        "type": "line",
+        "x": "arrete",
+        "y": [
+          {
+            "col": "poids",
+            "fn": "sum",
+            "label": "trésorerie (% de l'actif net)"
+          }
+        ],
+        "series": "fonds"
+      }
+    }
+  },
+  {
+    "name": "Répartition par pays",
+    "groupe": "Gestion",
+    "description": "Poids des titres par pays, huit premiers pays et le reste.",
+    "viz": {
+      "data": {
+        "query": {
+          "name": "Répartition par pays"
+        }
+      },
+      "chart": {
+        "type": "pie",
+        "x": "pays",
+        "y": {
+          "col": "poids",
+          "fn": "sum",
+          "label": "poids (%)"
+        },
+        "top": 8
+      }
+    }
+  },
+  {
+    "name": "Concentration et encours",
+    "groupe": "Gestion",
+    "description": "Poids du top 10 de chaque fonds en regard de son encours, à chaque fin de mois (deux requêtes jointes sur le fonds et l'arrêté).",
+    "viz": {
+      "data": {
+        "query": {
+          "name": "Concentration mensuelle des fonds"
+        },
+        "joins": [
+          {
+            "query": {
+              "name": "Encours mensuels des fonds"
+            },
+            "on": [
+              {
+                "left": "fonds",
+                "right": "fonds"
+              },
+              {
+                "left": "arrete",
+                "right": "arrete"
+              }
+            ],
+            "how": "inner"
+          }
+        ]
+      },
+      "chart": {
+        "type": "scatter",
+        "x": "encours",
+        "y": "poids_top10",
+        "series": "fonds",
+        "label": "arrete",
+        "log_x": true
+      }
+    }
+  }
+]

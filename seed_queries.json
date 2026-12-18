@@ -1,0 +1,1335 @@
+[
+  {
+    "name": "Poids du top 10",
+    "tags": [
+      "réglementaire"
+    ],
+    "description": "Somme des poids des 10 premières lignes actions de chaque fonds du périmètre à la date d'arrêté.",
+    "query": {
+      "name": "Poids du top 10",
+      "as_of": "latest",
+      "fonds": [
+        "FUND_A"
+      ],
+      "steps": [
+        {
+          "type": "source",
+          "source": "positions",
+          "params": {}
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "asset_type",
+              "op": "==",
+              "value": "Equity"
+            }
+          ]
+        },
+        {
+          "type": "window",
+          "fn": "rang",
+          "col": "poids",
+          "by": [
+            "fonds",
+            "date"
+          ],
+          "desc": true,
+          "as": "rang"
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "rang",
+              "op": "<=",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "by": [
+            "fonds",
+            "date"
+          ],
+          "aggs": [
+            {
+              "col": "poids",
+              "fn": "sum",
+              "as": "poids_top10"
+            },
+            {
+              "col": "isin",
+              "fn": "count",
+              "as": "nb_lignes"
+            }
+          ]
+        }
+      ]
+    },
+    "groupe": "Réglementaire & ESG"
+  },
+  {
+    "name": "VL et encours des fonds",
+    "tags": [
+      "VL"
+    ],
+    "description": "Dernière VL et encours de tous les fonds actifs à la date d'arrêté.",
+    "query": {
+      "name": "VL et encours des fonds",
+      "as_of": "latest",
+      "steps": [
+        {
+          "type": "source",
+          "source": "vl",
+          "params": {}
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds"
+            }
+          ]
+        }
+      ]
+    },
+    "groupe": "Gestion"
+  },
+  {
+    "name": "Performance YTD des fonds",
+    "groupe": "Gestion",
+    "tags": [
+      "VL",
+      "performance"
+    ],
+    "description": "Performance depuis la fin de l'année précédente de la part de référence de chaque fonds (VL de début et de fin, en %) ; un fonds lancé dans l'année part de sa première VL.",
+    "query": {
+      "name": "Performance YTD des fonds",
+      "as_of": "latest",
+      "steps": [
+        {
+          "type": "source",
+          "source": "vl",
+          "params": {
+            "start": "fin_annee_precedente"
+          }
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "date",
+              "desc": false
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "by": [
+            "fonds"
+          ],
+          "aggs": [
+            {
+              "col": "date",
+              "fn": "first",
+              "as": "date_debut"
+            },
+            {
+              "col": "vl",
+              "fn": "first",
+              "as": "vl_debut"
+            },
+            {
+              "col": "date",
+              "fn": "last",
+              "as": "date_fin"
+            },
+            {
+              "col": "vl",
+              "fn": "last",
+              "as": "vl_fin"
+            },
+            {
+              "col": "encours",
+              "fn": "last",
+              "as": "encours"
+            }
+          ]
+        },
+        {
+          "type": "compute",
+          "as": "perf_ytd_pct",
+          "expr": "round((vl_fin / vl_debut - 1) * 100, 2)"
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "perf_ytd_pct",
+              "desc": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Exposition par devise",
+    "groupe": "Gestion",
+    "tags": [
+      "exposition"
+    ],
+    "description": "Poids et valeur des titres par devise de cotation pour les fonds du périmètre, hors trésorerie et couvertures de change.",
+    "query": {
+      "name": "Exposition par devise",
+      "as_of": "latest",
+      "fonds": [
+        "FUND_A"
+      ],
+      "steps": [
+        {
+          "type": "source",
+          "source": "positions",
+          "params": {}
+        },
+        {
+          "type": "group",
+          "by": [
+            "fonds",
+            "date",
+            "devise"
+          ],
+          "aggs": [
+            {
+              "col": "poids",
+              "fn": "sum",
+              "as": "poids"
+            },
+            {
+              "col": "valeur_eur",
+              "fn": "sum",
+              "as": "valeur_eur"
+            },
+            {
+              "col": "isin",
+              "fn": "count",
+              "as": "nb_lignes"
+            }
+          ]
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "poids",
+              "desc": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Répartition par pays",
+    "groupe": "Gestion",
+    "tags": [
+      "exposition"
+    ],
+    "description": "Poids des titres par pays (code dépositaire) pour les fonds du périmètre, avec le nombre de lignes.",
+    "query": {
+      "name": "Répartition par pays",
+      "as_of": "latest",
+      "fonds": [
+        "FUND_A"
+      ],
+      "steps": [
+        {
+          "type": "source",
+          "source": "positions",
+          "params": {}
+        },
+        {
+          "type": "group",
+          "by": [
+            "fonds",
+            "date",
+            "pays"
+          ],
+          "aggs": [
+            {
+              "col": "poids",
+              "fn": "sum",
+              "as": "poids"
+            },
+            {
+              "col": "isin",
+              "fn": "count",
+              "as": "nb_lignes"
+            }
+          ]
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "poids",
+              "desc": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Découverts de trésorerie",
+    "groupe": "Back office",
+    "tags": [
+      "trésorerie",
+      "contrôle"
+    ],
+    "description": "Comptes bancaires à solde négatif à la date d'arrêté, pour tous les fonds, par devise, en % de l'actif net.",
+    "query": {
+      "name": "Découverts de trésorerie",
+      "as_of": "latest",
+      "fonds": "tous",
+      "steps": [
+        {
+          "type": "source",
+          "source": "cash",
+          "params": {}
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "type_compte",
+              "op": "==",
+              "value": "Bank Account"
+            },
+            {
+              "col": "valeur",
+              "op": "<",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "poids",
+              "desc": false
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "cols": [
+            "fonds",
+            "date",
+            "compte",
+            "devise",
+            "valeur",
+            "poids"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Frais provisionnés",
+    "groupe": "Back office",
+    "tags": [
+      "trésorerie",
+      "frais"
+    ],
+    "description": "Provisions de frais de tous les fonds à la date d'arrêté (gestion, fonctionnement, performance) par compte et devise.",
+    "query": {
+      "name": "Frais provisionnés",
+      "as_of": "latest",
+      "fonds": "tous",
+      "steps": [
+        {
+          "type": "source",
+          "source": "cash",
+          "params": {}
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "type_compte",
+              "op": "in",
+              "value": [
+                "Management Fee",
+                "Operating Fee"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "by": [
+            "fonds",
+            "date",
+            "type_compte",
+            "compte",
+            "devise"
+          ],
+          "aggs": [
+            {
+              "col": "valeur",
+              "fn": "sum",
+              "as": "montant"
+            },
+            {
+              "col": "poids",
+              "fn": "sum",
+              "as": "poids"
+            }
+          ]
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "montant",
+              "desc": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Inventaire de tous les fonds",
+    "tags": [],
+    "groupe": "Gestion",
+    "description": "Toutes les lignes de tous les fonds à la date d'arrêté, par fonds puis par poids décroissant.",
+    "query": {
+      "name": "Inventaire de tous les fonds",
+      "as_of": "latest",
+      "fonds": "tous",
+      "steps": [
+        {
+          "type": "source",
+          "source": "positions",
+          "params": {}
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "poids",
+              "desc": true
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "cols": [
+            "fonds",
+            "date",
+            "isin",
+            "ticker",
+            "nom",
+            "asset_type",
+            "devise",
+            "pays",
+            "quantite",
+            "valeur_eur",
+            "poids"
+          ],
+          "rename": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "Titres détenus par plusieurs fonds",
+    "tags": [],
+    "groupe": "Gestion",
+    "description": "Titres présents dans au moins deux fonds à la date d'arrêté : nombre de fonds détenteurs et valeur totale en EUR.",
+    "query": {
+      "name": "Titres détenus par plusieurs fonds",
+      "as_of": "latest",
+      "fonds": "tous",
+      "steps": [
+        {
+          "type": "source",
+          "source": "positions",
+          "params": {}
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "isin",
+              "op": "not_null"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "by": [
+            "isin",
+            "nom"
+          ],
+          "aggs": [
+            {
+              "col": "fonds",
+              "fn": "nunique",
+              "as": "nb_fonds"
+            },
+            {
+              "col": "valeur_eur",
+              "fn": "sum",
+              "as": "valeur_eur"
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "nb_fonds",
+              "op": ">=",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "valeur_eur",
+              "desc": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Mouvements depuis la fin du mois précédent",
+    "tags": [],
+    "groupe": "Gestion",
+    "description": "Entrées, sorties et variations de poids des lignes du fonds entre la fin du mois précédent et la date d'arrêté.",
+    "query": {
+      "name": "Mouvements depuis la fin du mois précédent",
+      "as_of": "latest",
+      "fonds": [
+        "FUND_A"
+      ],
+      "steps": [
+        {
+          "type": "source",
+          "source": "positions",
+          "params": {}
+        },
+        {
+          "type": "join",
+          "right": {
+            "steps": [
+              {
+                "type": "source",
+                "source": "positions",
+                "params": {},
+                "as_of": "fin_mois_precedent"
+              }
+            ]
+          },
+          "on": [
+            {
+              "left": "fonds",
+              "right": "fonds"
+            },
+            {
+              "left": "isin",
+              "right": "isin"
+            }
+          ],
+          "how": "outer"
+        },
+        {
+          "type": "compute",
+          "as": "variation",
+          "expr": "round(nz(poids) - nz(poids_droite), 2)"
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "variation",
+              "op": "!=",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "variation",
+              "desc": true
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "cols": [
+            "fonds",
+            "isin",
+            "nom",
+            "nom_droite",
+            "date_droite",
+            "poids_droite",
+            "date",
+            "poids",
+            "variation"
+          ],
+          "rename": {
+            "nom_droite": "nom_avant",
+            "date_droite": "date_avant",
+            "poids_droite": "poids_avant"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Encours mensuels des fonds",
+    "tags": [],
+    "groupe": "Gestion",
+    "description": "VL et encours de chaque fonds à chaque fin de mois depuis le début de l'année, puis à la date d'arrêté.",
+    "query": {
+      "name": "Encours mensuels des fonds",
+      "as_of": "latest",
+      "arretes": {
+        "debut": "debut_annee",
+        "pas": "mois"
+      },
+      "steps": [
+        {
+          "type": "source",
+          "source": "vl",
+          "params": {}
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "arrete",
+              "desc": false
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "cols": [
+            "fonds",
+            "arrete",
+            "date",
+            "vl",
+            "encours"
+          ],
+          "rename": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "Poids consolidé des titres",
+    "tags": [],
+    "groupe": "Gestion",
+    "description": "Trente premiers titres de l'ensemble des fonds : valeur totale en EUR, nombre de fonds détenteurs et part dans la valeur totale des titres de tous les fonds, en %.",
+    "query": {
+      "name": "Poids consolidé des titres",
+      "as_of": "latest",
+      "fonds": "tous",
+      "steps": [
+        {
+          "type": "source",
+          "source": "positions",
+          "params": {}
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "isin",
+              "op": "not_null"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "by": [
+            "isin",
+            "nom"
+          ],
+          "aggs": [
+            {
+              "col": "valeur_eur",
+              "fn": "sum",
+              "as": "valeur_eur"
+            },
+            {
+              "col": "fonds",
+              "fn": "nunique",
+              "as": "nb_fonds"
+            }
+          ]
+        },
+        {
+          "type": "window",
+          "fn": "part",
+          "col": "valeur_eur",
+          "by": [],
+          "desc": true,
+          "as": "part_pct"
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "valeur_eur",
+              "desc": true
+            }
+          ]
+        },
+        {
+          "type": "limit",
+          "n": 30
+        }
+      ]
+    }
+  },
+  {
+    "name": "Fonds en base 100 depuis le début de l'année",
+    "tags": [
+      "VL",
+      "performance"
+    ],
+    "groupe": "Gestion",
+    "description": "VL de chaque fonds ramenée à 100 à la fin de l'année précédente, jour par jour ; un fonds lancé dans l'année part de sa première VL.",
+    "query": {
+      "name": "Fonds en base 100 depuis le début de l'année",
+      "as_of": "latest",
+      "steps": [
+        {
+          "type": "source",
+          "source": "vl",
+          "params": {
+            "start": "fin_annee_precedente"
+          }
+        },
+        {
+          "type": "join",
+          "right": {
+            "steps": [
+              {
+                "type": "source",
+                "source": "vl",
+                "params": {
+                  "start": "fin_annee_precedente"
+                }
+              },
+              {
+                "type": "sort",
+                "by": [
+                  {
+                    "col": "fonds",
+                    "desc": false
+                  },
+                  {
+                    "col": "date",
+                    "desc": false
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "by": [
+                  "fonds"
+                ],
+                "aggs": [
+                  {
+                    "col": "date",
+                    "fn": "first",
+                    "as": "date_debut"
+                  },
+                  {
+                    "col": "vl",
+                    "fn": "first",
+                    "as": "vl_debut"
+                  }
+                ]
+              }
+            ]
+          },
+          "on": [
+            {
+              "left": "fonds",
+              "right": "fonds"
+            }
+          ],
+          "how": "inner"
+        },
+        {
+          "type": "compute",
+          "as": "base_100",
+          "expr": "round(vl / vl_debut * 100, 2)"
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "date",
+              "desc": false
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "cols": [
+            "fonds",
+            "date",
+            "vl",
+            "encours",
+            "date_debut",
+            "base_100"
+          ],
+          "rename": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "Performances mensuelles des fonds",
+    "tags": [
+      "VL",
+      "performance"
+    ],
+    "groupe": "Gestion",
+    "description": "Performance de chaque fonds d'une fin de mois à la suivante depuis la fin de l'année précédente, en % ; la dernière ligne couvre le mois en cours.",
+    "query": {
+      "name": "Performances mensuelles des fonds",
+      "as_of": "latest",
+      "arretes": {
+        "debut": "fin_annee_precedente",
+        "pas": "mois"
+      },
+      "steps": [
+        {
+          "type": "source",
+          "source": "vl",
+          "params": {}
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "arrete",
+              "desc": false
+            }
+          ]
+        },
+        {
+          "type": "compute",
+          "as": "un",
+          "expr": "1"
+        },
+        {
+          "type": "window",
+          "fn": "rang",
+          "col": "un",
+          "by": [
+            "fonds"
+          ],
+          "desc": false,
+          "as": "rang"
+        },
+        {
+          "type": "join",
+          "right": {
+            "steps": [
+              {
+                "type": "source",
+                "source": "vl",
+                "params": {}
+              },
+              {
+                "type": "sort",
+                "by": [
+                  {
+                    "col": "fonds",
+                    "desc": false
+                  },
+                  {
+                    "col": "arrete",
+                    "desc": false
+                  }
+                ]
+              },
+              {
+                "type": "compute",
+                "as": "un",
+                "expr": "1"
+              },
+              {
+                "type": "window",
+                "fn": "rang",
+                "col": "un",
+                "by": [
+                  "fonds"
+                ],
+                "desc": false,
+                "as": "rang_precedent"
+              },
+              {
+                "type": "compute",
+                "as": "rang",
+                "expr": "rang_precedent + 1"
+              },
+              {
+                "type": "select",
+                "cols": [
+                  "fonds",
+                  "rang",
+                  "date",
+                  "vl"
+                ],
+                "rename": {
+                  "date": "date_precedente",
+                  "vl": "vl_precedente"
+                }
+              }
+            ]
+          },
+          "on": [
+            {
+              "left": "fonds",
+              "right": "fonds"
+            },
+            {
+              "left": "rang",
+              "right": "rang"
+            }
+          ],
+          "how": "inner"
+        },
+        {
+          "type": "compute",
+          "as": "perf_mois_pct",
+          "expr": "round((vl / vl_precedente - 1) * 100, 2)"
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "arrete",
+              "desc": false
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "cols": [
+            "fonds",
+            "arrete",
+            "date_precedente",
+            "vl_precedente",
+            "date",
+            "vl",
+            "perf_mois_pct",
+            "encours"
+          ],
+          "rename": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "Variations quotidiennes des VL",
+    "tags": [
+      "VL",
+      "risque"
+    ],
+    "groupe": "Gestion",
+    "description": "Variation de la VL d'un jour de valorisation au suivant sur un an, en %, pour les fonds du périmètre : sert à voir la dispersion des séances et les plus fortes baisses.",
+    "query": {
+      "name": "Variations quotidiennes des VL",
+      "as_of": "latest",
+      "fonds": [
+        "FUND_A",
+        "FUND_B",
+        "FUND_C",
+        "FUND_D"
+      ],
+      "steps": [
+        {
+          "type": "source",
+          "source": "vl",
+          "params": {
+            "start": "-1a"
+          }
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "date",
+              "desc": false
+            }
+          ]
+        },
+        {
+          "type": "compute",
+          "as": "un",
+          "expr": "1"
+        },
+        {
+          "type": "window",
+          "fn": "rang",
+          "col": "un",
+          "by": [
+            "fonds"
+          ],
+          "desc": false,
+          "as": "rang"
+        },
+        {
+          "type": "join",
+          "right": {
+            "steps": [
+              {
+                "type": "source",
+                "source": "vl",
+                "params": {
+                  "start": "-1a"
+                }
+              },
+              {
+                "type": "sort",
+                "by": [
+                  {
+                    "col": "fonds",
+                    "desc": false
+                  },
+                  {
+                    "col": "date",
+                    "desc": false
+                  }
+                ]
+              },
+              {
+                "type": "compute",
+                "as": "un",
+                "expr": "1"
+              },
+              {
+                "type": "window",
+                "fn": "rang",
+                "col": "un",
+                "by": [
+                  "fonds"
+                ],
+                "desc": false,
+                "as": "rang_precedent"
+              },
+              {
+                "type": "compute",
+                "as": "rang",
+                "expr": "rang_precedent + 1"
+              },
+              {
+                "type": "select",
+                "cols": [
+                  "fonds",
+                  "rang",
+                  "date",
+                  "vl"
+                ],
+                "rename": {
+                  "date": "date_precedente",
+                  "vl": "vl_precedente"
+                }
+              }
+            ]
+          },
+          "on": [
+            {
+              "left": "fonds",
+              "right": "fonds"
+            },
+            {
+              "left": "rang",
+              "right": "rang"
+            }
+          ],
+          "how": "inner"
+        },
+        {
+          "type": "compute",
+          "as": "variation_pct",
+          "expr": "round((vl / vl_precedente - 1) * 100, 3)"
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "date",
+              "desc": false
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "cols": [
+            "fonds",
+            "date",
+            "vl",
+            "date_precedente",
+            "vl_precedente",
+            "variation_pct"
+          ],
+          "rename": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "Concentration mensuelle des fonds",
+    "tags": [
+      "concentration",
+      "exposition"
+    ],
+    "groupe": "Gestion",
+    "description": "Nombre de lignes, poids des dix premières lignes et poids de la première ligne de chaque fonds à chaque fin de mois depuis un an.",
+    "query": {
+      "name": "Concentration mensuelle des fonds",
+      "as_of": "latest",
+      "fonds": "tous",
+      "arretes": {
+        "debut": "-1a",
+        "pas": "mois"
+      },
+      "steps": [
+        {
+          "type": "source",
+          "source": "positions",
+          "params": {}
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "isin",
+              "op": "not_null"
+            }
+          ]
+        },
+        {
+          "type": "window",
+          "fn": "rang",
+          "col": "poids",
+          "by": [
+            "fonds",
+            "arrete"
+          ],
+          "desc": true,
+          "as": "rang"
+        },
+        {
+          "type": "compute",
+          "as": "poids_top10",
+          "expr": "poids * min(max(11 - rang, 0), 1)"
+        },
+        {
+          "type": "group",
+          "by": [
+            "fonds",
+            "arrete"
+          ],
+          "aggs": [
+            {
+              "col": "date",
+              "fn": "max",
+              "as": "date"
+            },
+            {
+              "col": "isin",
+              "fn": "count",
+              "as": "nb_lignes"
+            },
+            {
+              "col": "poids",
+              "fn": "sum",
+              "as": "poids_titres"
+            },
+            {
+              "col": "poids_top10",
+              "fn": "sum",
+              "as": "poids_top10"
+            },
+            {
+              "col": "poids",
+              "fn": "max",
+              "as": "poids_premiere_ligne"
+            }
+          ]
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "arrete",
+              "desc": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Trésorerie mensuelle des fonds",
+    "tags": [
+      "trésorerie"
+    ],
+    "groupe": "Back office",
+    "description": "Solde des comptes bancaires de chaque fonds à chaque fin de mois depuis un an, en EUR et en % de l'actif net, avec le total des comptes à découvert.",
+    "query": {
+      "name": "Trésorerie mensuelle des fonds",
+      "as_of": "latest",
+      "fonds": "tous",
+      "arretes": {
+        "debut": "-1a",
+        "pas": "mois"
+      },
+      "steps": [
+        {
+          "type": "source",
+          "source": "cash",
+          "params": {}
+        },
+        {
+          "type": "filter",
+          "where": [
+            {
+              "col": "type_compte",
+              "op": "==",
+              "value": "Bank Account"
+            }
+          ]
+        },
+        {
+          "type": "compute",
+          "as": "decouvert",
+          "expr": "min(valeur, 0)"
+        },
+        {
+          "type": "group",
+          "by": [
+            "fonds",
+            "arrete"
+          ],
+          "aggs": [
+            {
+              "col": "date",
+              "fn": "max",
+              "as": "date"
+            },
+            {
+              "col": "valeur",
+              "fn": "sum",
+              "as": "tresorerie_eur"
+            },
+            {
+              "col": "poids",
+              "fn": "sum",
+              "as": "poids"
+            },
+            {
+              "col": "decouvert",
+              "fn": "sum",
+              "as": "decouverts_eur"
+            }
+          ]
+        },
+        {
+          "type": "sort",
+          "by": [
+            {
+              "col": "fonds",
+              "desc": false
+            },
+            {
+              "col": "arrete",
+              "desc": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

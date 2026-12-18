@@ -1,0 +1,126 @@
+{
+  "cash_by_account_type": {
+    "Bank Account": 120000.0,
+    "Management Fee": -8000.0
+  },
+  "cash_by_currency": {
+    "EUR": 112000.0
+  },
+  "cash_holdings": [
+    {
+      "Account_Name": "Bank Account EUR",
+      "Account_Type": "Bank Account",
+      "Currency": "EUR",
+      "Date": "2026-11-04",
+      "Liquidity_Category": "bank_account",
+      "Liquidity_Included": true,
+      "Market_Value": -17519.62,
+      "NAV_Percentage": 68926.23,
+      "file_date": "2026-11-04"
+    },
+    {
+      "Account_Name": "Management Fee",
+      "Account_Type": "Bank Account",
+      "Currency": "EUR",
+      "Date": "2026-11-04",
+      "Liquidity_Category": "bank_account",
+      "Liquidity_Included": true,
+      "Market_Value": 6727.34,
+      "NAV_Percentage": 117453.5,
+      "file_date": "2026-11-04"
+    }
+  ],
+  "cash_percentage_of_nav": 0.8,
+  "date": "2026-11-04",
+  "fund_full_name": "DEMO EUROPE EQUITY",
+  "fund_name": "demo",
+  "liquidity": {
+    "borrowing": -519975.23,
+    "borrowing_by_currency": {
+      "CHF": -232622.59,
+      "EUR": -287352.64
+    },
+    "borrowing_pct_net_assets": -3.6747,
+    "borrowing_pct_net_assets_excl_share_class_hedges": -3.6747,
+    "by_currency": {
+      "CHF": -232622.59,
+      "DKK": 6097.4,
+      "EUR": -287352.64,
+      "GBP": 10641.06,
+      "NOK": 2625.07,
+      "SEK": 12335.26,
+      "USD": 67.38
+    },
+    "by_currency_pct_net_assets": {
+      "CHF": -1.644,
+      "DKK": 0.0431,
+      "EUR": -2.0308,
+      "GBP": 0.0752,
+      "NOK": 0.0186,
+      "SEK": 0.0872,
+      "USD": 0.0005
+    },
+    "excluded_by_category": {
+      "fee_provision": -26231.58
+    },
+    "included_categories": [
+      "bank_account",
+      "fx_spot_unsettled",
+      "deferred_settlement",
+      "subscriptions_redemptions",
+      "margin_call",
+      "guarantee_deposit",
+      "otc_collateral"
+    ],
+    "total": -488209.06,
+    "total_pct_net_assets": -3.4502,
+    "total_pct_net_assets_excl_share_class_hedges": -3.4502,
+    "unclassified": []
+  },
+  "net_assets": 0.0,
+  "net_assets_breakdown": {
+    "accounting_date": "2026-11-04",
+    "complete": true,
+    "component_line_counts": {
+      "accrued_interest": 0,
+      "cash_liquidity": 11,
+      "cash_other": 0,
+      "derivatives": 0,
+      "fee_provisions": 3,
+      "fx_forwards_other": 0,
+      "income_receivables": 0,
+      "securities_excl_accrued": 57,
+      "share_class_fx_hedges": 0,
+      "unclassified": 0
+    },
+    "components": {
+      "accrued_interest": 0.0,
+      "cash_liquidity": -488209.06,
+      "cash_other": 0.0,
+      "derivatives": 0.0,
+      "fee_provisions": -26231.58,
+      "fx_forwards_other": 0.0,
+      "income_receivables": 0.0,
+      "securities_excl_accrued": 14664438.69,
+      "share_class_fx_hedges": 0.0,
+      "unclassified": 0.0
+    },
+    "currency": "EUR",
+    "definition": "Somme de toutes les lignes de la pièce dépositaire du jour, coupons courus inclus (base des % du dépositaire)",
+    "source": {
+      "file_name": "demo_positions_20261104.xls",
+      "format": "ffpos",
+      "sha256": "2bff8af87938fef6b499d20cf0982e75509a22081045d3b8243f0a3c69d7e9b1",
+      "snapshot_id": "demo"
+    },
+    "status": "ok",
+    "unresolved_source_rows": [],
+    "value": 14149998.05,
+    "value_excl_share_class_hedges": 14149998.05
+  },
+  "net_assets_excl_share_class_hedges": 0.0,
+  "portfolio_value": 0.0,
+  "success": true,
+  "total_cash": 0.0,
+  "total_entries": 0.0
+}

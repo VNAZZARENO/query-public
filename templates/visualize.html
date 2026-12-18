@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Graphiques{% endblock %}
+{% block page_title %}Graphiques{% endblock %}
+{% block nav %}<div class="nav-group">
+                <a href="#viz-data" class="nav-item active" data-nav="viz-data">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 10h16M4 15h16M4 20h10"/></svg>
+                    Données et graphique
+                </a>
+                <a href="#viz-preview" class="nav-item" data-nav="viz-preview">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
+                    Aperçu
+                </a>
+            </div>{% endblock %}
+{% block side_panel %}<section class="side-panel" id="pane-side">
+            <input id="side-search" class="input" type="search" placeholder="Chercher un graphique" aria-label="Chercher un graphique">
+            <div class="side-pane">
+                <div class="saved-tools"><button type="button" class="link-btn new-folder" id="viz-new-folder" title="Créer un dossier pour ranger des graphiques"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5c0-.6.4-1 1-1h3.2l1.4 1.5H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/><path d="M8 7.3v3.4M6.3 9h3.4"/></svg>Nouveau dossier</button><span class="tools-gap"></span><button type="button" class="link-btn" id="viz-expand" title="Déplier tous les dossiers">Déplier</button><button type="button" class="link-btn" id="viz-collapse" title="Replier tous les dossiers">Replier</button></div>
+                <div id="viz-list" class="saved-list"></div>
+            </div>
+        </section>{% endblock %}
+{% block ask_widget %}{% if base_url %}<script>
+window.PASK_OPTIONS = {
+    storageKey: 'query.viz.ask',
+    freeRounds: 0,
+    intercept: (typed) => VizAsk.compose(typed)
+};
+window.PASK_PRESETS = {
+    commenter_graphique: { label: "Commenter le graphique", rounds: 0, withData: "graphique",
+        question: "Commente ce graphique en 5 lignes au plus : ce qu'il montre, les points notables, les avertissements de "
+                + "provenance. N'utilise que les chiffres fournis ; si une donnée manque, écris « donnée indisponible ».",
+        system: "Tu lis les données d'un graphique de l'outil Query. Chaque chiffre cité doit figurer dans le bloc de données "
+              + "fourni ; n'extrapole rien, ne recalcule rien.",
+        handler: (typed, ctx) => VizAsk.comment(typed, ctx) }   // moteur choisi en tête du panneau (IA locale ou Claude)
+};
+PASK_PRESETS.commenter_graphique.prefill = PASK_PRESETS.commenter_graphique.question;
+window.PASK_CONTEXT = () => ({
+    system: "Contexte : page Graphiques de l'outil Query ; un graphique part d'une requête sauvegardée. "
+          + "Les messages libres sont traduits en graphique par l'outil lui-même.",
+    title: 'Ask · Graphiques',
+    placeholder: 'Décrivez le graphique : « poids par pays de FUND_A en barres »…',
+    emptyText: "Ask compose le graphique depuis une requête sauvegardée, à relire avant de tracer.",
+    data: { graphique: VizAsk.asText(50) }
+});
+</script>
+<script src="/shared/ask/ask-widget.js" defer></script>{% endif %}{% endblock %}
+{% block header_actions %}
+<button type="button" class="btn btn-secondary btn-sm" id="viz-new" title="Vider les données, le graphique et l'aperçu pour repartir de zéro">Nouveau graphique</button>
+<button type="button" class="btn btn-secondary btn-sm" id="viz-save">Sauvegarder</button>
+<button type="button" class="btn btn-secondary btn-sm" id="viz-refresh" title="Ignore les lectures de moins de 5 minutes">Relire les sources</button>
+<button type="button" class="btn btn-primary btn-sm" id="viz-run">Tracer</button>
+{% endblock %}
+{% block content %}
+<section class="card" id="viz-data">
+    <div class="editor-bar">
+        <input id="viz-name" class="input input-name" type="text" placeholder="Nom du graphique" value="Sans nom" aria-label="Nom du graphique">
+    </div>
+    <div class="card-head">
+        <h2>Données <span class="sub">· chaque requête garde son périmètre et sa date d'arrêté</span></h2>
+    </div>
+    <div id="viz-data-errors" class="errors" hidden></div>
+    <div class="viz-form">
+        <div class="field">
+            <span class="field-label">Requête de départ</span>
+            <div id="viz-query" class="row"></div>
+        </div>
+        <div class="field">
+            <span class="field-label">Jointures</span>
+            <div class="viz-stack">
+                <div id="viz-joins" class="viz-stack"></div>
+                <button type="button" class="viz-add" id="viz-add-join">Joindre une requête</button>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Préparation</span>
+            <div class="viz-stack">
+                <div id="viz-steps" class="viz-stack"></div>
+                <div class="row">
+                    <button type="button" class="viz-add" id="viz-add-filter">Filtrer</button>
+                    <button type="button" class="viz-add" id="viz-add-compute">Calculer</button>
+                </div>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Colonnes obtenues</span>
+            <div id="viz-columns" class="viz-cols"></div>
+        </div>
+    </div>
+</section>
+
+<section class="card" id="viz-chart">
+    <div class="card-head">
+        <h2>Graphique</h2>
+    </div>
+    <div class="viz-form">
+        <div class="field">
+            <span class="field-label">Type</span>
+            <div id="viz-type"></div>
+        </div>
+        <div id="viz-encodings" class="viz-grid"></div>
+    </div>
+</section>
+
+<section class="card table-card" id="viz-preview">
+    <div class="table-header">
+        <div class="table-heading">
+            <h2 id="viz-title">Aperçu</h2>
+            <div id="viz-status" class="result-status"></div>
+        </div>
+        <div class="table-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="viz-png" disabled title="Télécharger le graphique en image PNG, avec son titre et sa source">Image PNG</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="viz-copy" disabled title="Copier les données du graphique, séparées par des tabulations (collable dans Excel)">Copier les données</button>
+            <div class="export-group" role="group" aria-label="Exporter">
+                <span class="export-label">Exporter</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-viz-export="xlsx" disabled title="Classeur : données du graphique, tableau complet, provenance">XLSX</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-viz-export="csv" disabled title="Données du graphique, séparées par des points-virgules">CSV</button>
+            </div>
+        </div>
+    </div>
+    <div id="viz-warnings" class="warnings" hidden></div>
+    <div id="viz-notes" class="viz-notes" hidden></div>
+    <div class="viz-canvas-wrap" id="viz-canvas-wrap">
+        <div class="result-empty" id="viz-empty">Choisissez une requête, puis tracez.</div>
+        <canvas id="viz-canvas" role="img" aria-label="Graphique"></canvas>
+    </div>
+    <div id="viz-stats" class="viz-stats" hidden></div>
+    <details id="viz-table" class="provenance viz-details" hidden><summary>Données du graphique</summary><div class="viz-details-body"></div></details>
+    <details id="viz-rows" class="provenance viz-details" hidden><summary>Tableau complet</summary><div class="viz-details-body"></div></details>
+    <details id="viz-provenance" class="provenance viz-details" hidden><summary>Provenance</summary><div class="viz-details-body"></div></details>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ base_url }}/static/js/api.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/ui.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/ctxmenu.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/tree.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/prov.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/vendor/chart-4.4.1.umd.min.js"></script>
+<script src="{{ base_url }}/static/js/viz/render.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/viz/state.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/viz/data-panel.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/viz/chart-panel.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/viz/preview.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/viz/charts-list.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/viz/menus.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/viz/main.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/ask.js?v={{ v }}"></script>
+<script src="{{ base_url }}/static/js/viz/ask.js?v={{ v }}"></script>
+{% endblock %}

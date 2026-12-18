@@ -1,0 +1,38 @@
+{
+  "fund_code": "FUND_A",
+  "count": 5,
+  "first_date": "2026-10-28",
+  "last_date": "2026-11-03",
+  "points": [
+    {
+      "fund_code": "FUND_A",
+      "nav_date": "2026-10-28",
+      "nav": 100.5946,
+      "ingested_at": "2026-10-29T11:32:00"
+    },
+    {
+      "fund_code": "FUND_A",
+      "nav_date": "2026-10-29",
+      "nav": 101.0317,
+      "ingested_at": "2026-10-30T15:14:50"
+    },
+    {
+      "fund_code": "FUND_A",
+      "nav_date": "2026-10-30",
+      "nav": 100.4938,
+      "ingested_at": "2026-11-02T15:21:41"
+    },
+    {
+      "fund_code": "FUND_A",
+      "nav_date": "2026-11-02",
+      "nav": 100.6805,
+      "ingested_at": "2026-11-03T11:29:04"
+    },
+    {
+      "fund_code": "FUND_A",
+      "nav_date": "2026-11-03",
+      "nav": 100.7744,
+      "ingested_at": "2026-11-04T13:43:15"
+    }
+  ]
+}
